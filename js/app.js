@@ -1410,7 +1410,7 @@ function renderTagihanCard(){
 let chartBarang=null;
 function isDark(){ return document.body.classList.contains("dark"); }
 function getChartColors(){
-  return isDark() ? {grid:"#44403C",tick:"#A8A29E",ink:"#F5F5F4",accentWarn:"#FBBF24",accentOk:"#F59E0B",tip:"#292524"} : {grid:"#E7E5E4",tick:"#A8A29E",ink:"#292524",accentWarn:"#CA8A04",accentOk:"#D97706",tip:"#292524"};
+  return isDark() ? {grid:"#44403C",tick:"#A8A29E",ink:"#F5F5F4",accentWarn:"#FBBF24",accentOk:"#FF6B4A",tip:"#292524"} : {grid:"#E7E5E4",tick:"#A8A29E",ink:"#292524",accentWarn:"#CA8A04",accentOk:"#F8290A",tip:"#292524"};
 }
 function renderChart(days){
   state.berandaDays=days;
@@ -1453,8 +1453,8 @@ function renderTrendChart(days){
     labels.push(d.toLocaleDateString("id-ID",{day:"2-digit",month:"short"}));
   }
   const palette=isDark()
-    ?["#F59E0B","#FBBF24","#FCD34D","#22C55E","#4ADE80","#F87171","#A8A29E","#D97706"]
-    :["#35578A","#5B7FA6","#8AAECB","#B8791F","#3F8F5C","#A8365C","#6B7686","#C99A3F"];
+    ?["#FF6B4A","#FBBF24","#FCD34D","#22C55E","#4ADE80","#F87171","#A8A29E","#F8290A"]
+    :["#35578A","#C41800","#8AAECB","#B8791F","#3F8F5C","#A8365C","#6B7686","#F8290A"];
   const datasets=DATA.items.map((it,idx)=>{
     const arr=buildDailyStockSeries(it.kode,days);
     return {label:it.nama,data:arr,borderColor:palette[idx%palette.length],backgroundColor:palette[idx%palette.length]+"22",tension:.3,pointRadius:0,pointHoverRadius:5,borderWidth:2};
