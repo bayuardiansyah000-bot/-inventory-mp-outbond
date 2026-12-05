@@ -495,6 +495,23 @@ function recentDailyUsage(kode){
   const tot=DATA.transaksi.filter(t=>t.kode===kode&&t.jenis==="Keluar"&&t.tanggal>=from&&t.tanggal<=to).reduce((a,t)=>a+t.jumlah,0);
   return tot/RECENT_WINDOW_DAYS;
 }
+// Rata-rata pemakaian untuk estimasi umur stok.
+// Pakai 7 hari terakhir; bila kosong, mundur per blok 7 hari hingga 60 hari terakhir.
+// Blok aktif pertama yang punya pemakaian dipakai untuk menghitung sisa umur.
+// Sorting tetap memakai recentDailyUsage() (7 hari murni) agar urutan tidak berubah.
+const UMUR_FALLBACK_DAYS=60;
+function lastActiveDailyUsage(kode){
+  const earliest=new Date(TODAY); earliest.setDate(earliest.getDate()-(UMUR_FALLBACK_DAYS-1));
+  for(let back=0; back<UMUR_FALLBACK_DAYS; back+=RECENT_WINDOW_DAYS){
+    const to=new Date(TODAY); to.setDate(to.getDate()-back);
+    const from=new Date(to); from.setDate(from.getDate()-(RECENT_WINDOW_DAYS-1));
+    if(from<earliest) from.setTime(earliest.getTime());
+    const toEnd=endOfDay(to);
+    const tot=DATA.transaksi.filter(t=>t.kode===kode&&t.jenis==="Keluar"&&t.tanggal>=from&&t.tanggal<=toEnd).reduce((a,t)=>a+t.jumlah,0);
+    if(tot>0) return { rate:tot/RECENT_WINDOW_DAYS, usedFallback:back>0, to };
+  }
+  return { rate:0, usedFallback:false, to:null };
+}
 function totalKeluarPeriode(kode,days){
   const from=new Date(TODAY);
   from.setDate(from.getDate()-(days-1));
@@ -1296,11 +1313,26 @@ function sortItemsByPriority(list){
 }
 function statCardHtml(it){
   const stok=currentStock(it.kode);
-  const rateRaw=recentDailyUsage(it.kode);
+  const usage=lastActiveDailyUsage(it.kode);
+  const rateRaw=usage.rate;
   const rate=Math.round(rateRaw*10)/10;
   const warn=stok<=it.minimum;
-  const umur=rateRaw>0?Math.round(stok/rateRaw):null;
-  const umurLabel=umur===null||umur>99?">99 Hari":umur+" Hari";
+  let umurLabel, umurTitle;
+  if(rateRaw<=0){
+    umurLabel="—";
+    umurTitle="Tidak ada pemakaian "+UMUR_FALLBACK_DAYS+" hari terakhir";
+  }else{
+    const umur=Math.round(stok/rateRaw);
+    umurLabel=umur>99?">99 Hari":umur+" Hari";
+    if(usage.usedFallback){
+      umurLabel=umur>99?">99 Hari*":umur+" Hari*";
+      umurTitle="Berdasarkan pemakaian 7 hari s.d. "+fmtTgl(usage.to);
+    }else{
+      umurTitle="Perkiraan sisa umur stok berdasarkan rata-rata pemakaian 7 hari terakhir";
+    }
+  }
+  const rateLabel=usage.usedFallback?("~"+rate+"/hr*"):(rate+"/hr");
+  const rateTitle=usage.usedFallback?"Rata-rata dari pemakaian 7 hari s.d. "+fmtTgl(usage.to)+" (7 hari terakhir kosong)":"Total pemakaian 7 hari terakhir dibagi 7 (hari kalender)";
   return `<div class="stat-card ${warn?"warn-card":""}">
     <div class="stat-head">
       <span class="stat-name">${esc(it.nama)}</span>
@@ -1308,7 +1340,7 @@ function statCardHtml(it){
     </div>
     <div class="stat-value">${stok} <small>${esc(it.satuan)}</small></div>
     <div class="stat-spark" data-spark-kode="${esc(it.kode)}" data-spark-warn="${warn?"1":"0"}"></div>
-    <div class="stat-foot"><span title="Total pemakaian 7 hari terakhir dibagi 7 (hari kalender)"><i data-lucide="bar-chart-3"></i> ${rate}/hr</span><span><i data-lucide="hourglass"></i> ${umurLabel}</span></div>
+    <div class="stat-foot"><span title="${esc(rateTitle)}"><i data-lucide="bar-chart-3"></i> ${rateLabel}</span><span title="${esc(umurTitle)}"><i data-lucide="hourglass"></i> ${umurLabel}</span></div>
   </div>`;
 }
 function renderBeranda(){

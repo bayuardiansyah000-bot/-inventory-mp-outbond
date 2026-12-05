@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=40" />
+<link rel="stylesheet" href="css/style.css?v=41" />
 </head>
 
 
@@ -748,8 +748,9 @@ Rate = <b>Total OUT (7 hari terakhir)</b> ÷ <b>7</b>
 <li>Diambil dari <b>7 hari terakhir</b> — bukan seluruh riwayat.</li>
 <li>Pembagi adalah <b>7 (hari kalender)</b> — termasuk hari tanpa pemakaian.</li>
 <li>Contoh: total OUT selama 7 hari terakhir = 33 Roll, maka rate = 33 ÷ 7 = <b>4,7 Roll/hari</b>.</li>
-<li>Kalau tidak ada pemakaian sama sekali → rate 0 (umur stok tampil &gt;99 Hari).</li>
-<li>Angka ini dipakai untuk hitung <b>umur stok</b> dan urutkan prioritas kartu di Beranda.</li>
+<li>Kartu Beranda memakai 7 hari terakhir. Bila 7 hari terakhir kosong, sistem mundur per 7 hari (maks. 60 hari) ke minggu terakhir yang ada pemakaian, dan angkanya ditandai <b>~</b> dan <b>*</b>.</li>
+<li>Kalau tidak ada pemakaian sama sekali dalam 60 hari → rate 0 dan umur stok tampil <b>—</b> (tidak bisa diperkirakan).</li>
+<li>Urutan prioritas kartu di Beranda tetap memakai rate 7 hari murni (tanpa fallback).</li>
 </ul>
 </div>
 </div>
@@ -764,7 +765,9 @@ Umur Stok = <b>Stok Sekarang</b> ÷ <b>Rate Pemakaian Harian</b>
 </div>
 <ul style="margin:8px 0 0 20px;padding:0;">
 <li>Menjawab pertanyaan: <i>"Kalau pemakaian tetap seperti sekarang, stok ini cukup berapa lama lagi?"</i></li>
-<li>Kalau rate = 0 (tidak ada pemakaian) → tampil <b>"&gt;99 Hari"</b> (artinya hampir tidak terbatas).</li>
+<li>Memakai pemakaian 7 hari terakhir. Bila 7 hari terakhir kosong, mundur ke minggu aktif terakhir (maks. 60 hari) — ditandai <b>*</b>.</li>
+<li>Kalau tidak ada pemakaian dalam 60 hari → tampil <b>"—"</b> dengan tooltip "Tidak ada pemakaian 60 hari terakhir".</li>
+<li>Kalau rate ada tapi umur &gt; 99 hari → tetap tampil <b>"&gt;99 Hari"</b> (datanya valid, hanya pemakaiannya lambat).</li>
 <li>Contoh: stok 357, rate 2,4/hari → umur = 357 ÷ 2,4 ≈ <b>148 hari</b> → dibulatkan tampil "&gt;99 Hari".</li>
 </ul>
 </div>
@@ -1203,16 +1206,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=40"></script>
+<script src="js/config.js?v=41"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=40"></script>
+<script src="js/supabase.js?v=41"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=40"></script>
+<script src="js/auth.js?v=41"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=40"></script>
+<script src="js/data.js?v=41"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=40"></script>
+<script src="js/realtime.js?v=41"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=40"></script>
+<script src="js/app.js?v=41"></script>
 </body>
 </html>
