@@ -17,15 +17,18 @@
   --brand-ink-soft:#1F1F1F;
   /* Warna teks di atas --brand-ink (ikut terang/gelap) */
   --on-brand-ink:#FFFFFF;
+  --on-brand-ink-soft:#FFFFFF;
   --brand-tint:#FEE8E4;
   --brand-border:#F9C9C0;
   --steel:#F8290A;
   --steel-bright:#C41800;
   --steel-dim:#FEE8E4;
   --good:#15803D;
+  --good-ink:#15803D;
   --good-dim:#DCFCE7;
   --good-border:#BBF7D0;
   --warn:#CA8A04;
+  --warn-ink:#92400E;
   --warn-dim:#FEF9C3;
   --warn-border:#FDE68A;
   --danger:#B91C1C;
@@ -55,15 +58,19 @@ body.dark{
   --brand-ink:#F5F5F4;
   --brand-ink-soft:#4A3F3A;
   --on-brand-ink:#1A1A1A;
+  /* Teks di atas --brand-ink-soft khusus dark; di terang = putih */
+  --on-brand-ink-soft:#F5F5F4;
   --brand-tint:#3A1710;
   --brand-border:#5C2418;
   --steel:#FF6B4A;
   --steel-bright:#FF8A70;
   --steel-dim:#3A1710;
   --good:#22C55E;
+  --good-ink:#4ADE80;
   --good-dim:#14532D;
   --good-border:#166534;
   --warn:#FBBF24;
+  --warn-ink:#FBBF24;
   --warn-dim:#422006;
   --warn-border:#78350F;
   --danger:#F87171;
@@ -147,7 +154,8 @@ body.dark #login-screen{background:linear-gradient(135deg,#0A0A0A 0%,#3A1710 100
   font-weight:600;cursor:pointer;background:var(--brand-ink);color:var(--on-brand-ink);
   margin-top:8px;transition:background .15s,transform .1s;
 }
-.login-btn:hover{background:var(--brand);color:#fff;}
+.login-btn:hover{background:var(--brand-deep);color:#fff;}
+body.dark .login-btn:hover{background:var(--brand);color:#1A1A1A;}
 .login-btn:active{transform:scale(.98);}
 .login-btn:disabled{opacity:.6;cursor:not-allowed;}
 .login-error{
@@ -239,7 +247,7 @@ body.dark .sb-logo img.logo-dark{display:block;}
 .app-shell.sb-collapsed .sb-item span{opacity:0;width:0;pointer-events:none;}
 .app-shell.sb-collapsed .sb-item{justify-content:center;padding:11px 8px;}
 .sb-item.active{
-  background:var(--brand-ink-soft);color:var(--brand-ink);font-weight:600;
+  background:var(--brand-ink-soft);color:var(--on-brand-ink-soft);font-weight:600;
 }
 .sb-item.active::before{
   content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;
@@ -345,7 +353,8 @@ header.top .clock .time{color:var(--ink);font-size:13.5px;margin-top:1px;font-we
   box-shadow:var(--shadow-sm);
 }
 .user-menu-btn .avatar{
-  width:32px;height:32px;border-radius:999px;background:var(--brand-grad);color:#fff;
+  width:32px;height:32px;border-radius:999px;
+  background:linear-gradient(135deg,#0A0A0A 0%,#C41800 100%);color:#fff;
   display:flex;align-items:center;justify-content:center;
   font-size:11px;font-weight:700;text-transform:uppercase;flex:none;
 }
@@ -543,8 +552,8 @@ body.dark .stat-card.warn-card{
   display:inline-flex;align-items:center;gap:5px;font-size:11px;
   font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;
 }
-.badge-good{background:var(--good-dim);color:var(--good);}
-.badge-warn{background:var(--warn-dim);color:var(--warn);}
+.badge-good{background:var(--good-dim);color:var(--good-ink);}
+.badge-warn{background:var(--warn-dim);color:var(--warn-ink);}
 .badge-neutral{background:var(--surface-raised);color:var(--ink-muted);}
 .badge-info{background:var(--steel-dim);color:var(--steel-bright);}
 .badge-rose{background:#FCE7F3;color:#9D174D;}
@@ -572,15 +581,15 @@ body.dark .badge-rose{background:#500724;color:#FBCFE8;}
 .chart-toggle button{
   appearance:none;border:none;background:none;cursor:pointer;
   font-family:inherit;font-size:11.5px;font-weight:600;
-  color:var(--ink-muted);padding:5px 12px;border-radius:7px;
-  transition:background .15s,color .15s;
+  color:var(--ink);opacity:.72;padding:5px 12px;border-radius:7px;
+  transition:background .15s,color .15s,opacity .15s;
 }
 .chart-toggle button[aria-selected="true"]{
-  background:var(--surface);color:var(--brand-ink);
+  background:var(--surface);color:var(--ink);opacity:1;
   box-shadow:var(--shadow-sm);
 }
 body.dark .chart-toggle button[aria-selected="true"]{
-  background:var(--brand);color:#1A1A1A;
+  background:var(--brand);color:#1A1A1A;opacity:1;
 }
 
 /* ================= LEADERBOARD ================= */
@@ -639,7 +648,7 @@ body.dark .chart-toggle button[aria-selected="true"]{
 }
 body.dark .tagihan-card{background:linear-gradient(135deg,#292524,#422006);border-color:#78350F;}
 .tagihan-card .label{
-  font-size:11px;letter-spacing:.05em;color:#92400E;
+  font-size:11px;letter-spacing:.05em;color:var(--warn-ink);
   font-weight:700;text-transform:uppercase;
 }
 .tagihan-card .num{
@@ -678,8 +687,8 @@ body.dark .tagihan-mini-row{background:rgba(0,0,0,.2);border-color:rgba(248,41,1
 }
 .tagihan-mini-row .sep{color:var(--ink-faint);}
 .tagihan-mini-row .inv{font-family:ui-monospace,Menlo,monospace;color:var(--ink-muted);}
-.tagihan-mini-row .inv.belum{color:#B45309;font-style:italic;font-weight:600;}
-body.dark .tagihan-mini-row .inv.belum{color:#FBBF24;}
+.tagihan-mini-row .inv.belum{color:var(--warn-ink);font-style:italic;font-weight:600;}
+body.dark .tagihan-mini-row .inv.belum{color:var(--warn-ink);}
 .tagihan-mini-row .line2{
   font-size:11.5px;color:var(--ink-muted);margin-top:3px;
   overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -689,7 +698,7 @@ body.dark .tagihan-mini-row .inv.belum{color:#FBBF24;}
   font-weight:700;color:var(--ink);font-size:13px;
   white-space:nowrap;text-align:right;
 }
-.tagihan-mini-row .amt.belum{color:#B45309;font-size:11.5px;font-weight:600;}
+.tagihan-mini-row .amt.belum{color:var(--warn-ink);font-size:11.5px;font-weight:600;}
 .tagihan-mini-empty{font-size:12px;color:var(--ink-faint);text-align:center;padding:14px 0;}
 
 /* ================= FORM FIELDS ================= */
@@ -1035,7 +1044,7 @@ body.dark .pager button.active{
   background:var(--steel-dim);color:var(--steel-bright);
   border:1px solid var(--warn-border);
 }
-.badge-aktif{background:var(--good-dim);color:var(--good);}
+.badge-aktif{background:var(--good-dim);color:var(--good-ink);}
 .badge-nonaktif{background:var(--surface-raised);color:var(--ink-faint);}
 
 /* ================= SESSION BAR ================= */
@@ -1238,8 +1247,8 @@ body.dark .cmp-delta.down{background:#052E16;color:#22C55E;}
   font-size:9.5px;font-weight:500;
   color:var(--ink-muted);
 }
-.qs-pill.warn .qs-stok{color:var(--warn);}
-.qs-pill.ok .qs-stok{color:var(--good);}
+.qs-pill.warn .qs-stok{color:var(--warn-ink);}
+.qs-pill.ok .qs-stok{color:var(--good-ink);}
 .qs-pill.warn{background:linear-gradient(180deg,#FFFFFF,var(--warn-dim));border-color:var(--warn-border);}
 body.dark .qs-pill.warn{background:linear-gradient(180deg,var(--surface),var(--warn-dim));}
 .qs-dot{width:6px;height:6px;border-radius:999px;flex:none;}
@@ -1258,30 +1267,33 @@ body.dark .qs-pill.warn{background:linear-gradient(180deg,var(--surface),var(--w
 .sub-tabs button{
   appearance:none;border:none;background:none;cursor:pointer;
   font-family:inherit;font-size:12.5px;font-weight:600;
-  color:var(--ink-muted);padding:10px 16px;border-radius:9px;
-  white-space:nowrap;transition:background .15s,color .15s;
+  color:var(--ink);opacity:.72;padding:10px 16px;border-radius:9px;
+  white-space:nowrap;transition:background .15s,color .15s,opacity .15s;
 }
 .sub-tabs button:hover{color:var(--ink);background:rgba(255,255,255,.5);}
 body.dark .sub-tabs button:hover{background:rgba(255,255,255,.05);}
 .sub-tabs button[aria-selected="true"]{
-  background:var(--surface);color:var(--brand-ink);
+  background:var(--surface);color:var(--ink);opacity:1;
   box-shadow:var(--shadow-sm);
 }
 body.dark .sub-tabs button[aria-selected="true"]{
-  background:var(--surface-raised);color:#fff;
+  background:var(--surface-raised);color:#fff;opacity:1;
   box-shadow:inset 0 0 0 1px var(--brand-border);
 }
 .sub-tabs button .count-badge{
   display:inline-flex;align-items:center;justify-content:center;
   min-width:18px;height:18px;padding:0 5px;
   margin-left:6px;
-  background:var(--warn);color:#fff;
+  background:var(--warn);color:#1A1A1A;
   font-size:10px;font-weight:700;
   border-radius:999px;
   line-height:1;
 }
 .sub-tabs button[aria-selected="true"] .count-badge{
-  background:var(--steel-bright);
+  background:var(--steel-bright);color:#fff;
+}
+body.dark .sub-tabs button[aria-selected="true"] .count-badge{
+  background:var(--brand);color:#1A1A1A;
 }
 .sub-panel{
   animation:panelIn .3s ease;
