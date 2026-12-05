@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=41" />
+<link rel="stylesheet" href="css/style.css?v=42" />
 </head>
 
 
@@ -492,7 +492,7 @@ Selamat datang di <b>Inventory MP Outbond</b>. Halaman ini menjelaskan <b>semua 
 Ringkasan harian kondisi gudang. Berisi:
 <ul style="margin:8px 0 0 20px;padding:0;">
 <li><b>Banner Restock</b> — daftar barang yang stoknya di bawah minimum. Kalau tidak ada, tampil hijau "Semua stok aman".</li>
-<li><b>Kartu Stok</b> — 6 barang prioritas. Tiap kartu berisi: nama, stok saat ini, badge <span class="badge badge-warn" style="font-size:10px;">RESTOCK</span>/<span class="badge badge-good" style="font-size:10px;">AMAN</span>, sparkline 7 hari, rata-rata pemakaian/hari, dan estimasi umur stok.</li>
+<li><b>Kartu Stok</b> — 6 barang prioritas. Tiap kartu berisi: nama, stok saat ini, badge <span class="badge badge-warn" style="font-size:10px;">RESTOCK</span>/<span class="badge badge-good" style="font-size:10px;">AMAN</span>, sparkline 7 hari, rata-rata pemakaian/hari, dan estimasi umur stok. Angka umur dengan tanda <b>*</b> berarti dihitung dari minggu aktif terakhir (bukan 7 hari terakhir); tanda <b>—</b> berarti tidak ada pemakaian dalam 60 hari.</li>
 <li><b>Lihat Semua</b> — tombol untuk buka modal berisi semua barang.</li>
 <li><b>Grafik Pengambilan</b> — bar chart qty keluar per barang, bisa pilih 7/14/30 hari.</li>
 <li><b>Top Paling Sering Keluar</b> — 5 barang dengan frekuensi OUT tertinggi dalam 7 hari.</li>
@@ -731,7 +731,7 @@ Stok = <b>Stok Awal</b> + Σ(Transaksi IN) − Σ(Transaksi OUT)
 <li>Perhitungan <b>real-time</b> — setiap kali ada transaksi baru, stok langsung update otomatis.</li>
 </ul>
 <div style="background:var(--steel-dim);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12.5px;color:var(--steel-bright);">
-<b>Contoh:</b> Lakban Coklat stok awal 390. Hari ini ada IN 10 Roll dan OUT 43 Roll. Maka stok sekarang = 390 + 10 − 43 = <b>357 Roll</b>. <i data-lucide="check"></i>
+<b>Contoh:</b> Lakban Coklat stok awal 0, total IN 12.500 Roll, total OUT 6.840 Roll. Maka stok sekarang = 0 + 12.500 − 6.840 = <b>5.660 Roll</b>. <i data-lucide="check"></i>
 </div>
 </div>
 </div>
@@ -747,7 +747,7 @@ Rate = <b>Total OUT (7 hari terakhir)</b> ÷ <b>7</b>
 <ul style="margin:8px 0 0 20px;padding:0;">
 <li>Diambil dari <b>7 hari terakhir</b> — bukan seluruh riwayat.</li>
 <li>Pembagi adalah <b>7 (hari kalender)</b> — termasuk hari tanpa pemakaian.</li>
-<li>Contoh: total OUT selama 7 hari terakhir = 33 Roll, maka rate = 33 ÷ 7 = <b>4,7 Roll/hari</b>.</li>
+<li>Contoh: total OUT selama 7 hari terakhir = 126 Roll, maka rate = 126 ÷ 7 = <b>18 Roll/hari</b>.</li>
 <li>Kartu Beranda memakai 7 hari terakhir. Bila 7 hari terakhir kosong, sistem mundur per 7 hari (maks. 60 hari) ke minggu terakhir yang ada pemakaian, dan angkanya ditandai <b>~</b> dan <b>*</b>.</li>
 <li>Kalau tidak ada pemakaian sama sekali dalam 60 hari → rate 0 dan umur stok tampil <b>—</b> (tidak bisa diperkirakan).</li>
 <li>Urutan prioritas kartu di Beranda tetap memakai rate 7 hari murni (tanpa fallback).</li>
@@ -768,7 +768,7 @@ Umur Stok = <b>Stok Sekarang</b> ÷ <b>Rate Pemakaian Harian</b>
 <li>Memakai pemakaian 7 hari terakhir. Bila 7 hari terakhir kosong, mundur ke minggu aktif terakhir (maks. 60 hari) — ditandai <b>*</b>.</li>
 <li>Kalau tidak ada pemakaian dalam 60 hari → tampil <b>"—"</b> dengan tooltip "Tidak ada pemakaian 60 hari terakhir".</li>
 <li>Kalau rate ada tapi umur &gt; 99 hari → tetap tampil <b>"&gt;99 Hari"</b> (datanya valid, hanya pemakaiannya lambat).</li>
-<li>Contoh: stok 357, rate 2,4/hari → umur = 357 ÷ 2,4 ≈ <b>148 hari</b> → dibulatkan tampil "&gt;99 Hari".</li>
+<li>Contoh: stok 5.660, rate 102,9/hari → umur = 5.660 ÷ 102,9 ≈ <b>55 hari</b> → tampil <b>"55 Hari"</b>.</li>
 </ul>
 </div>
 </div>
@@ -788,7 +788,7 @@ Aturan:
 <li>Kalau stok <b>&gt; ROP</b>, kartu diberi badge hijau <b>AMAN</b>.</li>
 </ul>
 <div style="background:var(--warn-dim);border-radius:8px;padding:10px 14px;margin-top:10px;font-size:12.5px;color:var(--warn);">
-<b>Contoh:</b> Lakban Coklat stok 357, ROP 700 → 357 ≤ 700, jadi status <b>RESTOCK</b>. Notifikasi stok kritis juga akan muncul karena ini.
+<b>Contoh:</b> Buble stok 257, ROP 300 → 257 ≤ 300, jadi status <b>RESTOCK</b>. Notifikasi stok kritis juga akan muncul karena ini.
 </div>
 </div>
 </div>
@@ -820,7 +820,7 @@ Berbeda dengan yang di kartu stok:
 Rate = <b>Total OUT dalam periode yang dipilih</b> ÷ <b>Jumlah hari periode</b>
 </div>
 <ul style="margin:8px 0 0 20px;padding:0;">
-<li><b>Di kartu stok</b> → selalu pakai 7 hari terakhir dibagi 7 (hari kalender) (fixed).</li>
+<li><b>Di kartu stok</b> → selalu pakai 7 hari terakhir dibagi 7 (hari kalender). Bila 7 hari terakhir kosong, angka rate & umur memakai minggu aktif terakhir (maks. 60 hari) dan ditandai <b>*</b>.</li>
 <li><b>Di laporan</b> → ikut periode yang kamu pilih. Kalau pilih "Bulan ini" = 31 hari, kalau pilih "7 hari" = 7 hari.</li>
 <li>Jadi kalau kamu bandingkan 2 periode, angka ini bisa berbeda karena jumlah harinya berbeda.</li>
 </ul>
@@ -900,6 +900,11 @@ Itu memang otomatis. Untuk transaksi <b>IN</b>, nama penerima diambil dari akun 
 <div style="padding:12px 0;border-bottom:1px solid var(--line);">
 <b style="color:var(--ink);"><i data-lucide="circle-help"></i> Nama pengambil barang belum ada di daftar, harus ke tab lain?</b><br>
 Tidak perlu. Di form transaksi OUT, buka dropdown <b>Diambil oleh</b> lalu pilih <b>+ Tambah pengambil baru</b>. Isi nama dan divisi, simpan, dan nama itu langsung terpilih tanpa kehilangan isian form lainnya. Operator juga boleh menambah.
+</div>
+
+<div style="padding:12px 0;border-bottom:1px solid var(--line);">
+<b style="color:var(--ink);"><i data-lucide="circle-help"></i> Kenapa estimasi umur stok ada tanda bintang (*) atau tanda "—"?</b><br>
+Tanda <b>*</b> artinya 7 hari terakhir tidak ada pemakaian, jadi sistem memakai minggu aktif terakhir (mundur maksimal 60 hari) untuk menghitung umur — datanya tetap berdasarkan pemakaian nyata, bukan dikira-kira. Tanda <b>—</b> artinya tidak ada pemakaian sama sekali dalam 60 hari terakhir, sehingga umur stok belum bisa diperkirakan. Arahkan kursor ke angka untuk melihat tooltip tanggal pemakaian yang dipakai.
 </div>
 
 <div style="padding:12px 0;border-bottom:1px solid var(--line);">
@@ -1081,25 +1086,19 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
 <div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">NMS</div>
 <div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">PT Niaga Mas Sukses</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier lakban & buble wrap.</div>
+<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier Lakban coklat &amp; Lakban fragile.</div>
 </div>
 
 <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-<div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">PCI</div>
-<div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">PT. Poris Cipta Indonesia</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier bahan pendukung.</div>
+<div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">SMK</div>
+<div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">PT Sumber Makmur</div>
+<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier Buble wrap &amp; Label resi.</div>
 </div>
 
 <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-<div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">SLI</div>
-<div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">PT. Star Lights Indonesia</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier lakban industri.</div>
-</div>
-
-<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-<div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">ZLI</div>
-<div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">PT. Zhen Lin Indonesia</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier label & stiker.</div>
+<div style="display:inline-block;background:var(--steel-dim);color:var(--steel-bright);padding:3px 10px;border-radius:6px;font-family:ui-monospace,Menlo,monospace;font-size:12px;font-weight:700;margin-bottom:8px;">BJY</div>
+<div style="font-weight:700;font-size:13.5px;margin-bottom:5px;">CV Berkah Jaya</div>
+<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Supplier alternatif Lakban coklat &amp; Buble wrap.</div>
 </div>
 
 </div>
@@ -1206,16 +1205,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=41"></script>
+<script src="js/config.js?v=42"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=41"></script>
+<script src="js/supabase.js?v=42"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=41"></script>
+<script src="js/auth.js?v=42"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=41"></script>
+<script src="js/data.js?v=42"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=41"></script>
+<script src="js/realtime.js?v=42"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=41"></script>
+<script src="js/app.js?v=42"></script>
 </body>
 </html>
