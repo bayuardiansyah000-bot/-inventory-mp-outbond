@@ -548,6 +548,75 @@ body.dark .stat-card.warn-card{
   background:var(--brand-ink);color:var(--on-brand-ink);font-size:10px;
   font-weight:700;padding:2px 8px;border-radius:999px;
 }
+/* ================= STOK SLIDER (BERANDA) ================= */
+.stok-slider{
+  position:relative;margin-bottom:16px;
+  container-type:inline-size;container-name:stok-slider;
+}
+.stok-slider-bar{
+  display:flex;align-items:center;justify-content:flex-end;gap:8px;
+  margin:0 0 10px;min-height:32px;
+}
+.stok-slider-hint{
+  font-size:12px;font-weight:600;color:var(--ink-muted);margin-right:2px;
+}
+.stok-slider-btn{
+  appearance:none;padding:0;width:32px;height:32px;flex:none;
+  border-radius:999px;border:1px solid var(--line);background:var(--surface);
+  color:var(--ink);display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;box-shadow:var(--shadow-sm);
+  transition:background .15s,border-color .15s,color .15s,transform .15s;
+}
+.stok-slider-btn:hover:not(:disabled){
+  background:var(--surface-raised);border-color:var(--line-strong);
+}
+.stok-slider-btn:disabled{opacity:.35;cursor:default;}
+.stok-slider-btn [data-lucide]{width:16px;height:16px;}
+.stok-slider .stok-grid{
+  display:flex;gap:16px;margin-bottom:0;
+  overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scroll-behavior:smooth;
+  padding:2px 2px 10px;scrollbar-width:none;
+}
+.stok-slider .stok-grid::-webkit-scrollbar{display:none;}
+.stok-slider .stat-card{flex:0 0 calc((100% - 64px)/4.3);scroll-snap-align:start;}
+.stok-slider.is-scrollable:not(.is-end) .stok-grid{
+  -webkit-mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 52px),transparent 100%);
+  mask-image:linear-gradient(to right,#000 0,#000 calc(100% - 52px),transparent 100%);
+}
+.stok-slider.is-scrollable.has-left-cut:not(.is-end) .stok-grid{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 52px),transparent 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 calc(100% - 52px),transparent 100%);
+}
+.stok-slider.is-scrollable.has-left-cut.is-end .stok-grid{
+  -webkit-mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 100%);
+  mask-image:linear-gradient(to right,transparent 0,#000 44px,#000 100%);
+}
+.stok-slider .stok-grid:focus-visible{
+  outline:2px solid var(--steel);outline-offset:-3px;border-radius:14px;
+}
+.stok-slider.is-grid .stok-grid{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));
+  gap:16px;overflow:visible;padding:0;scroll-snap-type:none;
+  -webkit-mask-image:none!important;mask-image:none!important;
+}
+.stok-slider.is-grid .stat-card{flex:none;scroll-snap-align:none;}
+@container stok-slider (max-width:999px){
+  .stok-slider .stat-card{flex-basis:calc((100% - 48px)/3.3);}
+}
+@container stok-slider (max-width:719px){
+  .stok-slider .stat-card{flex-basis:calc((100% - 32px)/2.3);}
+}
+@container stok-slider (max-width:559px){
+  .stok-slider .stok-grid{gap:14px;}
+  .stok-slider .stat-card{flex-basis:calc((100% - 14px)/1.16);}
+  .stok-slider-hint,.stok-slider #stok-prev,.stok-slider #stok-next{display:none;}
+  .stok-slider-bar{margin-bottom:8px;}
+}
+@media(prefers-reduced-motion:reduce){
+  .stok-slider .stok-grid{scroll-behavior:auto;}
+  .stat-card{transition:none;}
+}
 .badge{
   display:inline-flex;align-items:center;gap:5px;font-size:11px;
   font-weight:600;padding:3px 10px;border-radius:999px;white-space:nowrap;

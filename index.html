@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=42" />
+<link rel="stylesheet" href="css/style.css?v=43" />
 </head>
 
 
@@ -113,7 +113,15 @@
 
 <section class="panel" id="panel-beranda" role="tabpanel">
 <div class="alert-banner" id="alert-banner" hidden><div class="ico" id="alert-ico"><i data-lucide="alert-triangle"></i></div><div style="flex:1;"><div class="title" id="alert-title"></div><div class="desc" id="alert-desc"></div></div></div>
-<div class="stok-grid" id="stok-grid"></div>
+<div class="stok-slider" id="stok-slider">
+<div class="stok-slider-bar" id="stok-slider-bar" hidden>
+<span class="stok-slider-hint">Geser untuk lihat lainnya</span>
+<button class="stok-slider-btn" id="stok-pause" type="button" aria-label="Jeda geser otomatis" title="Jeda geser otomatis"><i data-lucide="pause"></i></button>
+<button class="stok-slider-btn" id="stok-prev" type="button" aria-label="Kartu sebelumnya" title="Kartu sebelumnya"><i data-lucide="chevron-left"></i></button>
+<button class="stok-slider-btn" id="stok-next" type="button" aria-label="Kartu berikutnya" title="Kartu berikutnya"><i data-lucide="chevron-right"></i></button>
+</div>
+<div class="stok-grid" id="stok-grid" role="region" aria-label="Ringkasan stok barang" tabindex="0"></div>
+</div>
 <div class="lihat-semua-row" id="lihat-semua-row" hidden><button class="btn-lihat-semua" id="btn-lihat-semua" type="button">Lihat semua <span class="count" id="lihat-semua-count">0</span> barang <span style="color:var(--ink-faint);">→</span></button></div>
 <div class="row-2col">
 <div class="section" style="margin-bottom:0;">
@@ -1205,16 +1213,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=42"></script>
+<script src="js/config.js?v=43"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=42"></script>
+<script src="js/supabase.js?v=43"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=42"></script>
+<script src="js/auth.js?v=43"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=42"></script>
+<script src="js/data.js?v=43"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=42"></script>
+<script src="js/realtime.js?v=43"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=42"></script>
+<script src="js/app.js?v=43"></script>
 </body>
 </html>

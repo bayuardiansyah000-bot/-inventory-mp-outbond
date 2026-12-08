@@ -1299,7 +1299,8 @@ function renderAllSparklines(){
 }
 
 // ==================== BERANDA ====================
-const MAX_VISIBLE=6;
+const SLIDER_MAX=12;
+const SLIDER_INTERVAL=8000;
 function sortItemsByPriority(list){
   return [...list].sort((a,b)=>{
     const aW=currentStock(a.kode)<=a.minimum;
@@ -1372,16 +1373,206 @@ function renderAlertBanner(){
 }
 function renderStokGrid(){
   const sorted=sortItemsByPriority(DATA.items);
-  const visible=sorted.slice(0,MAX_VISIBLE);
+  const visible=sorted.slice(0,SLIDER_MAX);
   const total=sorted.length;
   document.getElementById("stok-grid").innerHTML=visible.map(statCardHtml).join("");
   const rowEl=document.getElementById("lihat-semua-row");
-  if(total>MAX_VISIBLE){
+  if(total>SLIDER_MAX){
     rowEl.hidden=false;
     document.getElementById("lihat-semua-count").textContent=total;
   }else{
     rowEl.hidden=true;
   }
+  refreshStokSlider();
+}
+// ==================== STOK SLIDER (BERANDA) ====================
+let sliderEls=null;
+const sliderState={
+  timer:null,requested:true,hover:false,focus:false,
+  inView:false,overflow:false,reduced:false
+};
+function initStokSlider(){
+  const wrap=document.getElementById("stok-slider");
+  const track=document.getElementById("stok-grid");
+  const bar=document.getElementById("stok-slider-bar");
+  const btnPause=document.getElementById("stok-pause");
+  const btnPrev=document.getElementById("stok-prev");
+  const btnNext=document.getElementById("stok-next");
+  if(!wrap||!track||!bar||!btnPause||!btnPrev||!btnNext)return;
+  sliderEls={wrap,track,bar,btnPause,btnPrev,btnNext};
+
+  const mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
+  sliderState.reduced=!!(mq&&mq.matches);
+  sliderState.requested=!sliderState.reduced;
+
+  track.addEventListener("pointerenter",()=>{sliderState.hover=true;syncStokAutoplay();});
+  track.addEventListener("pointerleave",()=>{sliderState.hover=false;syncStokAutoplay();});
+  track.addEventListener("focusin",()=>{sliderState.focus=true;syncStokAutoplay();});
+  track.addEventListener("focusout",()=>{
+    requestAnimationFrame(()=>{
+      sliderState.focus=track.contains(document.activeElement);
+      syncStokAutoplay();
+    });
+  });
+  track.addEventListener("pointerdown",pauseStokAutoplay,{passive:true});
+  track.addEventListener("wheel",e=>{
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))pauseStokAutoplay();
+  },{passive:true});
+  track.addEventListener("keydown",e=>{
+    if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
+    e.preventDefault();
+    pauseStokAutoplay();
+    const step=stokSliderStep();
+    if(step<=0)return;
+    const idx=Math.round(track.scrollLeft/step);
+    const maxIdx=stokSliderMaxIndex();
+    goToStokCard(e.key==="ArrowLeft"?Math.max(0,idx-1):Math.min(maxIdx,idx+1));
+  });
+
+  btnPause.addEventListener("click",()=>{
+    sliderState.requested=!sliderState.requested;
+    if(sliderState.requested){sliderState.hover=false;sliderState.focus=false;}
+    updateStokSliderButton();
+    syncStokAutoplay();
+  });
+  btnPrev.addEventListener("click",()=>{
+    pauseStokAutoplay();
+    const step=stokSliderStep();
+    if(step<=0)return;
+    goToStokCard(Math.max(0,Math.round(track.scrollLeft/step)-1));
+  });
+  btnNext.addEventListener("click",()=>{
+    pauseStokAutoplay();
+    const step=stokSliderStep();
+    if(step<=0)return;
+    goToStokCard(Math.min(stokSliderMaxIndex(),Math.round(track.scrollLeft/step)+1));
+  });
+
+  let raf=0;
+  track.addEventListener("scroll",()=>{
+    if(raf)return;
+    raf=requestAnimationFrame(()=>{raf=0;updateStokSliderControls();});
+  },{passive:true});
+
+  if("ResizeObserver" in window){
+    new ResizeObserver(()=>refreshStokSlider()).observe(wrap);
+  }else{
+    window.addEventListener("resize",refreshStokSlider);
+  }
+
+  if("IntersectionObserver" in window){
+    const io=new IntersectionObserver(entries=>{
+      sliderState.inView=entries.some(en=>en.isIntersecting&&en.intersectionRatio>=0.5);
+      syncStokAutoplay();
+    },{threshold:[0,0.5]});
+    io.observe(wrap);
+  }else{
+    sliderState.inView=true;
+  }
+
+  document.addEventListener("visibilitychange",syncStokAutoplay);
+
+  if(mq){
+    const onChange=e=>{
+      sliderState.reduced=e.matches;
+      if(e.matches)sliderState.requested=false;
+      updateStokSliderButton();
+      syncStokAutoplay();
+    };
+    if(mq.addEventListener)mq.addEventListener("change",onChange);
+    else if(mq.addListener)mq.addListener(onChange);
+  }
+
+  updateStokSliderButton();
+  refreshStokSlider();
+}
+function stokSliderStep(){
+  if(!sliderEls)return 0;
+  const card=sliderEls.track.querySelector(".stat-card");
+  if(!card)return 0;
+  const gap=parseFloat(getComputedStyle(sliderEls.track).columnGap)||0;
+  return card.getBoundingClientRect().width+gap;
+}
+function stokSliderMaxIndex(){
+  if(!sliderEls)return 0;
+  const step=stokSliderStep();
+  if(step<=0)return 0;
+  const track=sliderEls.track;
+  return Math.ceil(Math.max(0,track.scrollWidth-track.clientWidth)/step);
+}
+function goToStokCard(idx){
+  if(!sliderEls)return;
+  const track=sliderEls.track;
+  const step=stokSliderStep();
+  if(step<=0)return;
+  const max=Math.max(0,track.scrollWidth-track.clientWidth);
+  const target=Math.min(max,Math.max(0,idx*step));
+  track.scrollTo({left:target,behavior:sliderState.reduced?"auto":"smooth"});
+}
+function pauseStokAutoplay(){
+  if(!sliderState.requested)return;
+  sliderState.requested=false;
+  updateStokSliderButton();
+  syncStokAutoplay();
+}
+function updateStokSliderButton(){
+  if(!sliderEls)return;
+  const btn=sliderEls.btnPause;
+  const playing=sliderState.requested;
+  const label=playing?"Jeda geser otomatis":"Lanjutkan geser otomatis";
+  btn.setAttribute("aria-label",label);
+  btn.title=label;
+  const nextState=playing?"playing":"paused";
+  if(btn.dataset.state!==nextState){
+    btn.dataset.state=nextState;
+    btn.innerHTML=`<i data-lucide="${playing?"pause":"play"}"></i>`;
+    if(window.lucide&&lucide.createIcons)lucide.createIcons();
+  }
+}
+function syncStokAutoplay(){
+  if(!sliderEls)return;
+  const active=sliderState.requested&&sliderState.overflow&&sliderState.inView&&!sliderState.hover&&!sliderState.focus&&!document.hidden;
+  if(active){
+    if(!sliderState.timer)sliderState.timer=setInterval(advanceStokAutoplay,SLIDER_INTERVAL);
+  }else if(sliderState.timer){
+    clearInterval(sliderState.timer);
+    sliderState.timer=null;
+  }
+}
+function advanceStokAutoplay(){
+  if(!sliderEls||document.hidden)return;
+  const track=sliderEls.track;
+  const step=stokSliderStep();
+  if(step<=0)return;
+  const idx=Math.round(track.scrollLeft/step);
+  const maxIdx=stokSliderMaxIndex();
+  goToStokCard(idx>=maxIdx?0:idx+1);
+}
+function updateStokSliderControls(){
+  if(!sliderEls)return;
+  const {wrap,track,bar,btnPrev,btnNext}=sliderEls;
+  const max=Math.max(0,track.scrollWidth-track.clientWidth);
+  const overflow=max>2;
+  sliderState.overflow=overflow;
+  const step=stokSliderStep();
+  const off=step>0?track.scrollLeft%step:0;
+  const leftCut=overflow&&off>4&&off<step-4;
+  wrap.classList.toggle("is-scrollable",overflow);
+  wrap.classList.toggle("is-end",overflow&&track.scrollLeft>=max-2);
+  wrap.classList.toggle("has-left-cut",leftCut);
+  bar.hidden=!overflow;
+  btnPrev.disabled=!overflow||track.scrollLeft<=2;
+  btnNext.disabled=!overflow||track.scrollLeft>=max-2;
+  if(!overflow&&sliderState.timer){
+    clearInterval(sliderState.timer);
+    sliderState.timer=null;
+  }
+}
+function refreshStokSlider(){
+  if(!sliderEls)return;
+  sliderEls.wrap.classList.toggle("is-grid",sliderEls.track.children.length<=4);
+  updateStokSliderControls();
+  syncStokAutoplay();
 }
 function renderLeaderboard(){
   const list=DATA.items.map(it=>({nama:it.nama,count:countKeluarPeriode(it.kode,RECENT_WINDOW_DAYS)})).filter(r=>r.count>0).sort((a,b)=>b.count-a.count).slice(0,5);
@@ -4210,6 +4401,7 @@ document.getElementById("petunjuk-tabs").addEventListener("click",e=>{
 })();
 applyTheme(getTheme());
 applySidebarPrefs();
+initStokSlider();
 if(window.lucide&&lucide.createIcons)lucide.createIcons();
 renderCartRows();
 renderVendorItemsEditor([]);
