@@ -610,8 +610,7 @@ body.dark .stat-card.warn-card{
 @container stok-slider (max-width:559px){
   .stok-slider .stok-grid{gap:14px;}
   .stok-slider .stat-card{flex-basis:calc((100% - 14px)/1.16);}
-  .stok-slider-hint,.stok-slider #stok-prev,.stok-slider #stok-next{display:none;}
-  .stok-slider-bar{margin-bottom:8px;}
+  .stok-slider-bar{display:none;}
 }
 @media(prefers-reduced-motion:reduce){
   .stok-slider .stok-grid{scroll-behavior:auto;}

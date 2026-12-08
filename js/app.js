@@ -1388,25 +1388,26 @@ function renderStokGrid(){
 // ==================== STOK SLIDER (BERANDA) ====================
 let sliderEls=null;
 const sliderState={
-  timer:null,requested:true,hover:false,focus:false,
+  timer:null,hover:false,focus:false,
   inView:false,overflow:false,reduced:false
 };
 function initStokSlider(){
   const wrap=document.getElementById("stok-slider");
   const track=document.getElementById("stok-grid");
   const bar=document.getElementById("stok-slider-bar");
-  const btnPause=document.getElementById("stok-pause");
   const btnPrev=document.getElementById("stok-prev");
   const btnNext=document.getElementById("stok-next");
-  if(!wrap||!track||!bar||!btnPause||!btnPrev||!btnNext)return;
-  sliderEls={wrap,track,bar,btnPause,btnPrev,btnNext};
+  if(!wrap||!track||!bar||!btnPrev||!btnNext)return;
+  sliderEls={wrap,track,bar,btnPrev,btnNext};
 
   const mq=window.matchMedia?window.matchMedia("(prefers-reduced-motion: reduce)"):null;
   sliderState.reduced=!!(mq&&mq.matches);
-  sliderState.requested=!sliderState.reduced;
+  const canHover=window.matchMedia?window.matchMedia("(hover: hover)").matches:true;
 
-  track.addEventListener("pointerenter",()=>{sliderState.hover=true;syncStokAutoplay();});
-  track.addEventListener("pointerleave",()=>{sliderState.hover=false;syncStokAutoplay();});
+  if(canHover){
+    track.addEventListener("pointerenter",()=>{sliderState.hover=true;syncStokAutoplay();});
+    track.addEventListener("pointerleave",()=>{sliderState.hover=false;syncStokAutoplay();});
+  }
   track.addEventListener("focusin",()=>{sliderState.focus=true;syncStokAutoplay();});
   track.addEventListener("focusout",()=>{
     requestAnimationFrame(()=>{
@@ -1414,14 +1415,14 @@ function initStokSlider(){
       syncStokAutoplay();
     });
   });
-  track.addEventListener("pointerdown",pauseStokAutoplay,{passive:true});
+  track.addEventListener("pointerdown",restartStokAutoplay,{passive:true});
   track.addEventListener("wheel",e=>{
-    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))pauseStokAutoplay();
+    if(Math.abs(e.deltaX)>Math.abs(e.deltaY))restartStokAutoplay();
   },{passive:true});
   track.addEventListener("keydown",e=>{
     if(e.key!=="ArrowLeft"&&e.key!=="ArrowRight")return;
     e.preventDefault();
-    pauseStokAutoplay();
+    restartStokAutoplay();
     const step=stokSliderStep();
     if(step<=0)return;
     const idx=Math.round(track.scrollLeft/step);
@@ -1429,20 +1430,14 @@ function initStokSlider(){
     goToStokCard(e.key==="ArrowLeft"?Math.max(0,idx-1):Math.min(maxIdx,idx+1));
   });
 
-  btnPause.addEventListener("click",()=>{
-    sliderState.requested=!sliderState.requested;
-    if(sliderState.requested){sliderState.hover=false;sliderState.focus=false;}
-    updateStokSliderButton();
-    syncStokAutoplay();
-  });
   btnPrev.addEventListener("click",()=>{
-    pauseStokAutoplay();
+    restartStokAutoplay();
     const step=stokSliderStep();
     if(step<=0)return;
     goToStokCard(Math.max(0,Math.round(track.scrollLeft/step)-1));
   });
   btnNext.addEventListener("click",()=>{
-    pauseStokAutoplay();
+    restartStokAutoplay();
     const step=stokSliderStep();
     if(step<=0)return;
     goToStokCard(Math.min(stokSliderMaxIndex(),Math.round(track.scrollLeft/step)+1));
@@ -1475,15 +1470,12 @@ function initStokSlider(){
   if(mq){
     const onChange=e=>{
       sliderState.reduced=e.matches;
-      if(e.matches)sliderState.requested=false;
-      updateStokSliderButton();
       syncStokAutoplay();
     };
     if(mq.addEventListener)mq.addEventListener("change",onChange);
     else if(mq.addListener)mq.addListener(onChange);
   }
 
-  updateStokSliderButton();
   refreshStokSlider();
 }
 function stokSliderStep(){
@@ -1509,29 +1501,16 @@ function goToStokCard(idx){
   const target=Math.min(max,Math.max(0,idx*step));
   track.scrollTo({left:target,behavior:sliderState.reduced?"auto":"smooth"});
 }
-function pauseStokAutoplay(){
-  if(!sliderState.requested)return;
-  sliderState.requested=false;
-  updateStokSliderButton();
-  syncStokAutoplay();
-}
-function updateStokSliderButton(){
-  if(!sliderEls)return;
-  const btn=sliderEls.btnPause;
-  const playing=sliderState.requested;
-  const label=playing?"Jeda geser otomatis":"Lanjutkan geser otomatis";
-  btn.setAttribute("aria-label",label);
-  btn.title=label;
-  const nextState=playing?"playing":"paused";
-  if(btn.dataset.state!==nextState){
-    btn.dataset.state=nextState;
-    btn.innerHTML=`<i data-lucide="${playing?"pause":"play"}"></i>`;
-    if(window.lucide&&lucide.createIcons)lucide.createIcons();
+function restartStokAutoplay(){
+  if(sliderState.timer){
+    clearInterval(sliderState.timer);
+    sliderState.timer=null;
   }
+  syncStokAutoplay();
 }
 function syncStokAutoplay(){
   if(!sliderEls)return;
-  const active=sliderState.requested&&sliderState.overflow&&sliderState.inView&&!sliderState.hover&&!sliderState.focus&&!document.hidden;
+  const active=!sliderState.reduced&&sliderState.overflow&&sliderState.inView&&!sliderState.hover&&!sliderState.focus&&!document.hidden;
   if(active){
     if(!sliderState.timer)sliderState.timer=setInterval(advanceStokAutoplay,SLIDER_INTERVAL);
   }else if(sliderState.timer){
@@ -1563,10 +1542,6 @@ function updateStokSliderControls(){
   bar.hidden=!overflow;
   btnPrev.disabled=!overflow||track.scrollLeft<=2;
   btnNext.disabled=!overflow||track.scrollLeft>=max-2;
-  if(!overflow&&sliderState.timer){
-    clearInterval(sliderState.timer);
-    sliderState.timer=null;
-  }
 }
 function refreshStokSlider(){
   if(!sliderEls)return;
