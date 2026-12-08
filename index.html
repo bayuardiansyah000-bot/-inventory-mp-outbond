@@ -12,10 +12,57 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=44" />
+<link rel="stylesheet" href="css/style.css?v=45" />
+<style>
+/* Gerbang sesi: cegah layar login berkedip saat sesi dipulihkan */
+html.auth-checking #login-screen{display:none!important;}
+#auth-splash{display:none;}
+html.auth-checking #auth-splash{
+  display:flex;position:fixed;inset:0;z-index:300;flex-direction:column;
+  align-items:center;justify-content:center;gap:14px;padding:24px;
+  background:linear-gradient(135deg,#F5F5F4 0%,#FFEDE9 100%);
+}
+body.dark #auth-splash{background:linear-gradient(135deg,#0A0A0A 0%,#3A1710 100%);}
+.auth-splash-logo{height:64px;width:auto;display:block;}
+.auth-splash-logo.logo-dark{display:none;}
+body.dark .auth-splash-logo.logo-light{display:none;}
+body.dark .auth-splash-logo.logo-dark{display:block;}
+.auth-splash-text{font-size:12.5px;font-weight:600;color:#78716C;letter-spacing:.01em;}
+body.dark .auth-splash-text{color:#D6D3D1;}
+.auth-splash-dots{display:flex;gap:6px;}
+.auth-splash-dots span{width:7px;height:7px;border-radius:999px;background:#F8290A;animation:authDot 1s ease-in-out infinite;}
+.auth-splash-dots span:nth-child(2){animation-delay:.15s;}
+.auth-splash-dots span:nth-child(3){animation-delay:.3s;}
+@keyframes authDot{0%,100%{opacity:.25;transform:translateY(0);}50%{opacity:1;transform:translateY(-3px);}}
+@media(prefers-reduced-motion:reduce){.auth-splash-dots span{animation:none;opacity:.6;}}
+</style>
 </head>
 
 
+
+<body>
+<script>
+(function(){
+  try{
+    if(localStorage.getItem("inv_theme_v1")==="dark")document.body.classList.add("dark");
+    var hasToken=false;
+    for(var i=0;i<localStorage.length;i++){
+      var k=localStorage.key(i);
+      if(k&&/^sb-.*-auth-token$/.test(k)){hasToken=true;break;}
+    }
+    if(hasToken){
+      document.documentElement.classList.add("auth-checking");
+      setTimeout(function(){document.documentElement.classList.remove("auth-checking");},8000);
+    }
+  }catch(e){}
+})();
+</script>
+<div id="auth-splash" role="status" aria-live="polite">
+<img class="auth-splash-logo logo-light" src="assets/logo-cra.png" alt="CRA" />
+<img class="auth-splash-logo logo-dark" src="assets/logo-cra-white.png" alt="CRA" />
+<div class="auth-splash-text">Menyiapkan sesi…</div>
+<div class="auth-splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+</div>
 
 <div id="login-screen">
 <div class="login-card">
@@ -1212,16 +1259,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=44"></script>
+<script src="js/config.js?v=45"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=44"></script>
+<script src="js/supabase.js?v=45"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=44"></script>
+<script src="js/auth.js?v=45"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=44"></script>
+<script src="js/data.js?v=45"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=44"></script>
+<script src="js/realtime.js?v=45"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=44"></script>
+<script src="js/app.js?v=45"></script>
 </body>
 </html>

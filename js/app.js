@@ -2825,6 +2825,7 @@ document.getElementById("login-form").addEventListener("submit",async e=>{
 });
 async function enterDashboard(session){
   CURRENT_SESSION=session;
+  document.documentElement.classList.remove("auth-checking");
   document.getElementById("login-screen").classList.add("hide");
   setTimeout(()=>{ document.getElementById("login-screen").style.display="none"; },350);
   document.getElementById("dashboard").classList.add("show");
@@ -4380,10 +4381,24 @@ initStokSlider();
 if(window.lucide&&lucide.createIcons)lucide.createIcons();
 renderCartRows();
 renderVendorItemsEditor([]);
+function revealLogin(){
+  document.documentElement.classList.remove("auth-checking");
+  const screen=document.getElementById("login-screen");
+  if(screen){
+    screen.style.display="flex";
+    screen.classList.remove("hide");
+  }
+  const user=document.getElementById("login-user");
+  if(user)user.focus();
+}
 (async function checkExistingSession(){
+  let timeoutId=null;
   try{
-    if(!isSupabaseConfigured())return;
-    const cur=await authGetCurrent();
+    if(!isSupabaseConfigured()){ revealLogin(); return; }
+    const cur=await Promise.race([
+      authGetCurrent(),
+      new Promise(resolve=>{ timeoutId=setTimeout(()=>resolve(null),8000); })
+    ]);
     if(cur && cur.profile && cur.profile.aktif!==false){
       const p=cur.profile;
       const session={
@@ -4398,6 +4413,9 @@ renderVendorItemsEditor([]);
       return;
     }
   }catch(e){ /* abaikan, tampilkan login */ }
-  document.getElementById("login-user").focus();
+  finally{
+    if(timeoutId)clearTimeout(timeoutId);
+  }
+  revealLogin();
 })();
 
