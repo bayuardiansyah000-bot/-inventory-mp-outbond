@@ -1297,7 +1297,16 @@ function statCardHtml(it){
       <span class="badge ${warn?"badge-warn":"badge-good"}"><span class="badge-dot"></span>${warn?"RESTOCK":"AMAN"}</span>
     </div>
     <div class="stat-value">${stok} <small>${esc(it.satuan)}</small></div>
-    <div class="stat-foot"><span title="${esc(rateTitle)}"><i data-lucide="bar-chart-3"></i> ${rateLabel}</span><span title="${esc(umurTitle)}"><i data-lucide="hourglass"></i> ${umurLabel}</span></div>
+    <div class="stat-foot">
+      <div class="stat-foot-row" title="${esc(rateTitle)}">
+        <span class="stat-foot-label"><i data-lucide="bar-chart-3"></i>Pemakaian</span>
+        <span class="stat-foot-value">${rateLabel}</span>
+      </div>
+      <div class="stat-foot-row" title="${esc(umurTitle)}">
+        <span class="stat-foot-label"><i data-lucide="hourglass"></i>Sisa umur</span>
+        <span class="stat-foot-value">${umurLabel}</span>
+      </div>
+    </div>
   </div>`;
 }
 function renderBeranda(){

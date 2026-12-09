@@ -525,8 +525,23 @@ body.dark .stat-card.warn-card{
   font-size:14px;color:var(--ink-muted);font-weight:500;margin-left:4px;
 }
 .stat-foot{
-  display:flex;gap:14px;margin-top:12px;padding-top:12px;
-  border-top:1px dashed var(--line);font-size:11px;color:var(--ink-muted);
+  display:flex;flex-direction:column;gap:9px;margin-top:12px;padding-top:12px;
+  border-top:1px dashed var(--line);
+}
+.stat-foot-row{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  min-width:0;color:var(--ink);
+}
+.stat-foot-label{
+  display:inline-flex;align-items:center;gap:7px;min-width:0;
+  font-size:12.5px;font-weight:600;color:var(--ink-muted);
+}
+.stat-foot-label [data-lucide]{
+  width:14px;height:14px;color:var(--steel-bright);stroke-width:2.2;
+}
+.stat-foot-value{
+  font-size:13.5px;font-weight:700;color:var(--ink);
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;
 }
 .lihat-semua-row{display:flex;justify-content:center;margin-bottom:24px;}
 .btn-lihat-semua{
