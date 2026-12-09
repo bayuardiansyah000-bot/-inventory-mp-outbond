@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=45" />
+<link rel="stylesheet" href="css/style.css?v=46" />
 <style>
 /* Gerbang sesi: cegah layar login berkedip saat sesi dipulihkan */
 html.auth-checking #login-screen{display:none!important;}
@@ -546,7 +546,7 @@ Selamat datang di <b>Inventory MP Outbond</b>. Halaman ini menjelaskan <b>semua 
 Ringkasan harian kondisi gudang. Berisi:
 <ul style="margin:8px 0 0 20px;padding:0;">
 <li><b>Banner Restock</b> — daftar barang yang stoknya di bawah minimum. Kalau tidak ada, tampil hijau "Semua stok aman".</li>
-<li><b>Kartu Stok</b> — 6 barang prioritas. Tiap kartu berisi: nama, stok saat ini, badge <span class="badge badge-warn" style="font-size:10px;">RESTOCK</span>/<span class="badge badge-good" style="font-size:10px;">AMAN</span>, sparkline 7 hari, rata-rata pemakaian/hari, dan estimasi umur stok. Angka umur dengan tanda <b>*</b> berarti dihitung dari minggu aktif terakhir (bukan 7 hari terakhir); tanda <b>—</b> berarti tidak ada pemakaian dalam 60 hari.</li>
+<li><b>Kartu Stok</b> — 6 barang prioritas. Tiap kartu berisi: nama, stok saat ini, badge <span class="badge badge-warn" style="font-size:10px;">RESTOCK</span>/<span class="badge badge-good" style="font-size:10px;">AMAN</span>, rata-rata pemakaian/hari, dan estimasi umur stok. Angka umur dengan tanda <b>*</b> berarti dihitung dari minggu aktif terakhir (bukan 7 hari terakhir); tanda <b>—</b> berarti tidak ada pemakaian dalam 60 hari.</li>
 <li><b>Lihat Semua</b> — tombol untuk buka modal berisi semua barang.</li>
 <li><b>Grafik Pengambilan</b> — bar chart qty keluar per barang, bisa pilih 7/14/30 hari.</li>
 <li><b>Top Paling Sering Keluar</b> — 5 barang dengan frekuensi OUT tertinggi dalam 7 hari.</li>
@@ -678,13 +678,6 @@ Referensi lengkap tentang semua tab dan fitur. Cocok untuk training user baru at
 <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;"><i data-lucide="search"></i> Pencarian Global</div>
 <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">
 Klik kotak search di header, atau tekan <b>Ctrl + K</b>. Cari apa saja: SJ, invoice, vendor, barang, pengambil barang, transaksi. Hasil dikelompokkan per kategori. Klik salah satu hasil → otomatis pindah ke tab yang sesuai, scroll ke baris, dan <b>highlight kuning</b> baris itu.
-</div>
-</div>
-
-<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-<div style="font-weight:700;font-size:13.5px;margin-bottom:6px;"><i data-lucide="trending-up"></i> Sparkline (Grafik Mini)</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">
-Grafik kecil di bawah angka stok. Menunjukkan <b>pergerakan 7 hari terakhir</b>. Garis naik = stok bertambah (barang masuk). Garis turun = stok berkurang (dipakai). Warna hijau = aman, kuning = restock.
 </div>
 </div>
 
@@ -847,27 +840,9 @@ Aturan:
 </div>
 </div>
 
-<!-- 5. SPARKLINE -->
+<!-- 5. RATA-RATA OUT DI LAPORAN -->
 <div style="padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;background:var(--surface);">
-<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">5️⃣ Garis Sparkline (7 Hari)</div>
-<div style="font-size:13px;color:var(--ink-muted);line-height:1.7;">
-Bukan grafik angka—tapi <b>snapshot posisi stok</b> dari 7 hari terakhir:
-<div style="background:var(--surface-raised);border-left:3px solid var(--steel);padding:10px 14px;border-radius:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ink);">
-Titik hari ke-n = Stok Awal + Σ(transaksi ≤ hari itu)
-</div>
-<ul style="margin:8px 0 0 20px;padding:0;">
-<li>Tiap <b>titik</b> = posisi stok pada hari tersebut.</li>
-<li>Garis <b>naik</b> = hari itu ada transaksi IN (barang masuk).</li>
-<li>Garis <b>turun</b> = hari itu ada transaksi OUT (barang keluar).</li>
-<li>Garis <b>datar</b> = tidak ada transaksi hari itu.</li>
-<li>Warna garis mengikuti status kartu — hijau (AMAN) atau kuning (RESTOCK).</li>
-</ul>
-</div>
-</div>
-
-<!-- 6. RATA-RATA OUT DI LAPORAN -->
-<div style="padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;background:var(--surface);">
-<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">6️⃣ Rata-rata OUT/Hari di Laporan</div>
+<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">5️⃣ Rata-rata OUT/Hari di Laporan</div>
 <div style="font-size:13px;color:var(--ink-muted);line-height:1.7;">
 Berbeda dengan yang di kartu stok:
 <div style="background:var(--surface-raised);border-left:3px solid var(--steel);padding:10px 14px;border-radius:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ink);">
@@ -881,9 +856,9 @@ Rate = <b>Total OUT dalam periode yang dipilih</b> ÷ <b>Jumlah hari periode</b>
 </div>
 </div>
 
-<!-- 7. DELTA BULAN LALU -->
+<!-- 6. DELTA BULAN LALU -->
 <div style="padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:14px;background:var(--surface);">
-<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">7️⃣ Delta vs Bulan Lalu (Δ)</div>
+<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">6️⃣ Delta vs Bulan Lalu (Δ)</div>
 <div style="font-size:13px;color:var(--ink-muted);line-height:1.7;">
 Rumus:
 <div style="background:var(--surface-raised);border-left:3px solid var(--steel);padding:10px 14px;border-radius:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ink);">
@@ -904,9 +879,9 @@ Rumus:
 </div>
 </div>
 
-<!-- 8. AUTO-STOCK SJ -->
+<!-- 7. AUTO-STOCK SJ -->
 <div style="padding:16px;border:1px solid var(--line);border-radius:14px;background:var(--surface);">
-<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">8️⃣ Auto-Stock dari Surat Jalan</div>
+<div style="font-size:14px;font-weight:700;margin-bottom:8px;color:var(--steel-bright);">7️⃣ Auto-Stock dari Surat Jalan</div>
 <div style="font-size:13px;color:var(--ink-muted);line-height:1.7;">
 Saat input SJ di tab <b>Pembelian</b> dan opsi <b>"Otomatis tambah Stok WMS"</b> dicentang:
 <div style="background:var(--surface-raised);border-left:3px solid var(--steel);padding:10px 14px;border-radius:8px;margin:10px 0;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;color:var(--ink);">
@@ -1084,11 +1059,6 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 </div>
 
 <div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
-<div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">Sparkline</div>
-<div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Grafik mini garis di kartu stok. Menunjukkan pergerakan stok <b>7 hari terakhir</b>.</div>
-</div>
-
-<div style="border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--surface);">
 <div style="font-weight:700;font-size:13.5px;margin-bottom:6px;">Auto-stock</div>
 <div style="font-size:12.5px;color:var(--ink-muted);line-height:1.7;">Fitur di tab Pembelian. Kalau dicentang, stok WMS otomatis bertambah saat Surat Jalan disimpan.</div>
 </div>
@@ -1259,16 +1229,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=45"></script>
+<script src="js/config.js?v=46"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=45"></script>
+<script src="js/supabase.js?v=46"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=45"></script>
+<script src="js/auth.js?v=46"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=45"></script>
+<script src="js/data.js?v=46"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=45"></script>
+<script src="js/realtime.js?v=46"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=45"></script>
+<script src="js/app.js?v=46"></script>
 </body>
 </html>

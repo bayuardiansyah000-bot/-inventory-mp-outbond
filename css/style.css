@@ -524,10 +524,6 @@ body.dark .stat-card.warn-card{
 .stat-value small{
   font-size:14px;color:var(--ink-muted);font-weight:500;margin-left:4px;
 }
-.stat-spark{
-  height:36px;margin:14px -4px 4px;position:relative;
-}
-.stat-spark canvas{display:block;width:100% !important;height:36px !important;}
 .stat-foot{
   display:flex;gap:14px;margin-top:12px;padding-top:12px;
   border-top:1px dashed var(--line);font-size:11px;color:var(--ink-muted);

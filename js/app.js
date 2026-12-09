@@ -745,7 +745,6 @@ function renderSemuaGrid(query){
   if(filtered.length===0){grid.innerHTML="";empty.hidden=false;return;}
   empty.hidden=true;
   grid.innerHTML=filtered.map(statCardHtml).join("");
-  renderAllSparklines();
 }
 document.getElementById("semua-overlay").addEventListener("click",e=>{
   if(e.target.id==="semua-overlay")closeSemuaModal();
@@ -1152,7 +1151,6 @@ function render(){
     requestAnimationFrame(()=>{
       renderChart(state.berandaDays);
       renderTrendChart(state.trendDays);
-      renderAllSparklines();
     });
   }
   if(window.lucide && lucide.createIcons) lucide.createIcons();
@@ -1221,24 +1219,24 @@ function refreshItemDropdowns(){
   });
 }
 
-// ==================== SPARKLINE ====================
+// ==================== DERET STOK HARIAN ====================
 // Cache deret stok harian per kode. Direset setiap render (DATA_REV berubah)
 // agar selalu sinkron dengan DATA terbaru.
-const SPARKLINE_CACHE=new Map();
+const STOCK_SERIES_CACHE=new Map();
 let DATA_REV=0;
-function invalidateStockCache(){ DATA_REV++; SPARKLINE_CACHE.clear(); }
+function invalidateStockCache(){ DATA_REV++; STOCK_SERIES_CACHE.clear(); }
 
 // Hitung deret stok harian untuk `days` hari terakhir (inklusif hari ini).
 // Mengelompokkan transaksi per kode sekali agar tidak scan penuh tiap hari.
 function buildDailyStockSeries(kode,days){
   const cacheKey=kode+"|"+days+"|"+DATA_REV;
-  if(SPARKLINE_CACHE.has(cacheKey)) return SPARKLINE_CACHE.get(cacheKey);
+  if(STOCK_SERIES_CACHE.has(cacheKey)) return STOCK_SERIES_CACHE.get(cacheKey);
   const it=itemByKode(kode);
   const today=getToday();
   const result=[];
   if(!it){
     for(let i=0;i<days;i++) result.push(0);
-    SPARKLINE_CACHE.set(cacheKey,result);
+    STOCK_SERIES_CACHE.set(cacheKey,result);
     return result;
   }
   // Kumpulkan transaksi kode ini, urutkan naik berdasarkan tanggal.
@@ -1254,50 +1252,9 @@ function buildDailyStockSeries(kode,days){
     }
     result.push(s);
   }
-  SPARKLINE_CACHE.set(cacheKey,result);
+  STOCK_SERIES_CACHE.set(cacheKey,result);
   return result;
 }
-function sparklineData(kode,days){
-  return buildDailyStockSeries(kode,days);
-}
-function sparklineSvg(kode,warn){
-  const arr=sparklineData(kode,7);
-  if(arr.length<2) return "";
-  const w=100,h=32,pad=2;
-  const min=Math.min(...arr);
-  const max=Math.max(...arr);
-  const range=Math.max(1,max-min);
-  const stepX=(w-pad*2)/(arr.length-1);
-  const points=arr.map((v,i)=>{
-    const x=pad+i*stepX;
-    const y=pad+(h-pad*2)*(1-(v-min)/range);
-    return [x,y];
-  });
-  const linePath=points.map((p,i)=>(i===0?"M":"L")+p[0].toFixed(1)+","+p[1].toFixed(1)).join(" ");
-  const fillPath=linePath+" L"+points[points.length-1][0].toFixed(1)+","+(h-pad)+" L"+points[0][0].toFixed(1)+","+(h-pad)+" Z";
-  const dark=isDark();
-  const color=warn?(dark?"#FBBF24":"#CA8A04"):(dark?"#4ADE80":"#15803D");
-  const fillColor=warn?(dark?"rgba(251,191,36,.14)":"rgba(202,138,4,.14)"):(dark?"rgba(74,222,128,.12)":"rgba(21,128,61,.12)");
-  const gid="spark-"+kode+"-"+Math.random().toString(36).slice(2,7);
-  return `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="width:100%;height:36px;display:block;overflow:visible;">
-    <defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="${color}" stop-opacity="0.20"/>
-      <stop offset="100%" stop-color="${color}" stop-opacity="0"/>
-    </linearGradient></defs>
-    <path d="${fillPath}" fill="url(#${gid})"/>
-    <path d="${linePath}" stroke="${color}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-    <circle cx="${points[points.length-1][0].toFixed(1)}" cy="${points[points.length-1][1].toFixed(1)}" r="2.4" fill="${color}"/>
-  </svg>`;
-}
-function renderAllSparklines(){
-  document.querySelectorAll(".stat-spark").forEach(el=>{
-    const kode=el.dataset.sparkKode;
-    const warn=el.dataset.sparkWarn==="1";
-    if(!kode) return;
-    el.innerHTML=sparklineSvg(kode,warn);
-  });
-}
-
 // ==================== BERANDA ====================
 const SLIDER_MAX=12;
 const SLIDER_INTERVAL=8000;
@@ -1340,7 +1297,6 @@ function statCardHtml(it){
       <span class="badge ${warn?"badge-warn":"badge-good"}"><span class="badge-dot"></span>${warn?"RESTOCK":"AMAN"}</span>
     </div>
     <div class="stat-value">${stok} <small>${esc(it.satuan)}</small></div>
-    <div class="stat-spark" data-spark-kode="${esc(it.kode)}" data-spark-warn="${warn?"1":"0"}"></div>
     <div class="stat-foot"><span title="${esc(rateTitle)}"><i data-lucide="bar-chart-3"></i> ${rateLabel}</span><span title="${esc(umurTitle)}"><i data-lucide="hourglass"></i> ${umurLabel}</span></div>
   </div>`;
 }
