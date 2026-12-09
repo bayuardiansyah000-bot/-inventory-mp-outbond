@@ -1281,9 +1281,9 @@ function statCardHtml(it){
     umurTitle="Tidak ada pemakaian "+UMUR_FALLBACK_DAYS+" hari terakhir";
   }else{
     const umur=Math.round(stok/rateRaw);
-    umurLabel=umur>99?">99 Hari":umur+" Hari";
+    umurLabel=umur+" Hari";
     if(usage.usedFallback){
-      umurLabel=umur>99?">99 Hari*":umur+" Hari*";
+      umurLabel+="*";
       umurTitle="Berdasarkan pemakaian 7 hari s.d. "+fmtTgl(usage.to);
     }else{
       umurTitle="Perkiraan sisa umur stok berdasarkan rata-rata pemakaian 7 hari terakhir";

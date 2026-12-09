@@ -12,7 +12,7 @@
 <link rel="icon" type="image/png" sizes="48x48" href="assets/favicon-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="assets/favicon-192.png" />
 <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
-<link rel="stylesheet" href="css/style.css?v=47" />
+<link rel="stylesheet" href="css/style.css?v=48" />
 <style>
 /* Gerbang sesi: cegah layar login berkedip saat sesi dipulihkan */
 html.auth-checking #login-screen{display:none!important;}
@@ -814,7 +814,7 @@ Umur Stok = <b>Stok Sekarang</b> ÷ <b>Rate Pemakaian Harian</b>
 <li>Menjawab pertanyaan: <i>"Kalau pemakaian tetap seperti sekarang, stok ini cukup berapa lama lagi?"</i></li>
 <li>Memakai pemakaian 7 hari terakhir. Bila 7 hari terakhir kosong, mundur ke minggu aktif terakhir (maks. 60 hari) — ditandai <b>*</b>.</li>
 <li>Kalau tidak ada pemakaian dalam 60 hari → tampil <b>"—"</b> dengan tooltip "Tidak ada pemakaian 60 hari terakhir".</li>
-<li>Kalau rate ada tapi umur &gt; 99 hari → tetap tampil <b>"&gt;99 Hari"</b> (datanya valid, hanya pemakaiannya lambat).</li>
+<li>Umur stok ditampilkan apa adanya dari hasil pembagian, tanpa batas atas — misalnya stok 5.660 dengan pemakaian 51,4/hari tampil <b>"110 Hari"</b>.</li>
 <li>Contoh: stok 5.660, rate 102,9/hari → umur = 5.660 ÷ 102,9 ≈ <b>55 hari</b> → tampil <b>"55 Hari"</b>.</li>
 </ul>
 </div>
@@ -1229,16 +1229,16 @@ Hubungi <b>Admin sistem</b>. Sertakan screenshot layar + pesan error di Console 
 <!-- Supabase JS SDK -->
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <!-- Konfigurasi Supabase -->
-<script src="js/config.js?v=47"></script>
+<script src="js/config.js?v=48"></script>
 <!-- Koneksi Supabase -->
-<script src="js/supabase.js?v=47"></script>
+<script src="js/supabase.js?v=48"></script>
 <!-- Autentikasi -->
-<script src="js/auth.js?v=47"></script>
+<script src="js/auth.js?v=48"></script>
 <!-- Layer data (DB) -->
-<script src="js/data.js?v=47"></script>
+<script src="js/data.js?v=48"></script>
 <!-- Realtime -->
-<script src="js/realtime.js?v=47"></script>
+<script src="js/realtime.js?v=48"></script>
 <!-- Aplikasi -->
-<script src="js/app.js?v=47"></script>
+<script src="js/app.js?v=48"></script>
 </body>
 </html>
